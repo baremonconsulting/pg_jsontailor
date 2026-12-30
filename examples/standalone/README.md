@@ -49,6 +49,11 @@ and disclaimer text. It gives no warranty, support commitment or SLA.
 Keep the complete notice with every copy of `generated.sql`, and hand over the
 whole bundle for deployment, contractor access and backups. The notice lives
 in the script, not in generated database objects; a database backup alone does
-not preserve the script notice. Packagers include `LICENSE` with their package.
+not preserve the script notice. Packagers include `LICENSE`,
+`LICENSES/PostgreSQL.txt`, `LICENSING.md` and `GENERATED_SQL_NOTICE` with
+their package. The standalone bundle contains both exact licence texts, the
+licence map and notice. The MPL-2.0 text identifies the generator licence;
+the separate PostgreSQL grant covers Baremon implementation actually
+embodied in the generated SQL. See [LICENSING.md](../../LICENSING.md).
 Because the bundle owns its `BEGIN` and `COMMIT`, do not use it to enclose other
 migration files in one larger transaction.

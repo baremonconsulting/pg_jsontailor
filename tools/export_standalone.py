@@ -8,12 +8,14 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from verify_generated_sql_notice import bundle_preamble, verify_bundle, verify_generator
+from verify_generated_sql_notice import (LICENCE_FILES, bundle_preamble, verify_bundle,
+                                         verify_generator, verify_source)
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def export(psql: str, database: str, view: str, spec: Path, output: Path) -> None:
+    verify_source(ROOT)
     specification = json.loads(spec.read_text())
     if not isinstance(specification, dict):
         raise ValueError("specification must be an object")
@@ -46,7 +48,10 @@ COMMIT;
         raise RuntimeError("generator returned no standalone SQL")
     output.mkdir(parents=False, exist_ok=False)
     (output / "generated.sql").write_text(preamble + generated['ddl'].rstrip() + '\n\nCOMMIT;\n')
-    shutil.copyfile(ROOT / "GENERATED_SQL_NOTICE", output / "GENERATED_SQL_NOTICE")
+    for name in LICENCE_FILES:
+        destination = output / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / name, destination)
     verify_bundle(output)
 
 

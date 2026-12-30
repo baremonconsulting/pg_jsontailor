@@ -13,6 +13,11 @@ for high-contention write-heavy workloads.
   identity supplied separately from the document.
 - Added protected standalone export and documented regeneration of views made
   by earlier development snapshots.
+- Changed the maintained generator licence prospectively to MPL-2.0, kept the
+  original PostgreSQL grant for Baremon implementation embodied in generated
+  SQL, and independently verified both full licence texts and the exact
+  generated SQL notice in source and standalone bundles. Historical rights
+  remain unchanged.
 
 - Removed the function-wide write exception block that allocated a
   subtransaction per document, while preserving native unrelated constraint

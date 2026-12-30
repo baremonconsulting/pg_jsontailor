@@ -26,4 +26,12 @@ Changes to generated DDL or document semantics should include regression coverag
 
 Describe the problem, the chosen approach and the tests performed. Keep functional changes separate from unrelated formatting. Do not include customer data, credentials, connection strings or production traces.
 
-By contributing, you agree that your contribution is licensed under the PostgreSQL License used by this project.
+Contributions to the maintained generator source must be available under
+MPL-2.0. Read [LICENSING.md](LICENSING.md) for the path-specific boundaries.
+
+If a contribution can be copied into generated SQL, identify that material
+in the pull request and obtain the necessary explicit permission for its
+separate PostgreSQL-licensed distribution as generated output before
+acceptance. Do not assume that MPL-2.0 alone authorises this additional
+output grant. Retain all applicable third-party licences and notices; do
+not submit material you cannot license as required.

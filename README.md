@@ -49,7 +49,8 @@ make install
 
 For this installation method, GNU Make, PGXS and the matching PostgreSQL server development package are required only to locate the correct installation directories and copy the files. They do not compile product code.
 
-Packagers may instead install these two files directly into PostgreSQL's `share/extension` directory, and must include `LICENSE` with their package:
+Packagers may instead install these two files directly into PostgreSQL's `share/extension` directory, and must include `LICENSE`, `LICENSES/PostgreSQL.txt`,
+`GENERATED_SQL_NOTICE` and `LICENSING.md` with their package:
 
 ```text
 pg_jsontailor.control
@@ -279,16 +280,23 @@ The complete mapped-type, foreign-key, identity and source-shape limits are in
 
 ## Licence
 
-`pg_jsontailor` is released under the PostgreSQL License. See [`LICENSE`](LICENSE).
+The maintained generator source is licensed under MPL-2.0. See the full
+[`LICENSE`](LICENSE) and the path-specific [licence map](LICENSING.md).
 
-Exported generated SQL contains copied implementation logic. Standalone
+Exported generated SQL contains copied implementation logic. Baremon
+grants a separate [PostgreSQL licence](LICENSES/PostgreSQL.txt) for its own
+implementation logic only as embodied in that output, not the whole
+generator. Standalone
 copies must retain the complete copyright, permission and disclaimer
 text in [`GENERATED_SQL_NOTICE`](GENERATED_SQL_NOTICE). See the
 [`standalone deployment example`](examples/standalone/README.md) and bundle
 verifier; this does not claim rights over user-authored data or specifications,
 or imply a warranty, support commitment or SLA. Keep the whole bundle, including
-the complete notice, for deployment, contractor handover and backups. The notice
+both licence texts, the licence map and the complete notice, for deployment,
+contractor handover and backups. The notice
 lives in the SQL script, not in the generated database objects.
+
+Licences previously granted for historical revisions remain unchanged.
 
 Copyright © 2026 Baremon s.r.o.
 

@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bench.product_fingerprint import PRODUCT_INPUTS, SCHEMA_VERSION, digest
 from bench.installation import verify_attestation
 from tools.release_metadata import verify as verify_metadata
+from tools.verify_generated_sql_notice import OUTPUT_LICENCE, verify_source
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -176,7 +177,9 @@ def main() -> int:
     version = match.group(1)
     require(f"version: {version}" in (ROOT / "CITATION.cff").read_text(),
             "citation version differs")
-    require("Baremon s.r.o." in (ROOT / "LICENSE").read_text(),
+    verify_source(ROOT)
+    require("Baremon s.r.o." in (ROOT / OUTPUT_LICENCE).read_text()
+            and "Baremon s.r.o." in (ROOT / "LICENSING.md").read_text(),
             "legal identity differs")
 
     if args.benchmark_evidence:
