@@ -190,7 +190,8 @@ class SignedRecords(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(); self.addCleanup(self.directory.cleanup)
         self.folder = Path(self.directory.name); self.archive = self.folder / 'pg_jsontailor-0.2.0.tar.gz'
         with tarfile.open(self.archive, 'w:gz') as archive:
-            for name in ['LICENSE', 'GENERATED_SQL_NOTICE', 'examples/standalone/README.md']:
+            for name in ['LICENSE', 'LICENSES/PostgreSQL.txt', 'GENERATED_SQL_NOTICE',
+                         'LICENSING.md', 'examples/standalone/README.md']:
                 archive.add(ROOT / name, arcname='pg_jsontailor-0.2.0/' + name)
         self.checksum = self.folder / (self.archive.name + '.sha256')
         self.checksum.write_text(f'{digest(self.archive)}  {self.archive.name}\n')

@@ -10,8 +10,15 @@ import re
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
-# Independently pinned legal text: prose normalisation must never rewrite it.
-LICENCE_SHA256 = "c1406d6bfc8c4c415ebd744ac412dcf890c8c40a59eba13aeaf8d2c8aafeb791"
+# Separate exact pins for the generator licence, historic output grant,
+# complete generated notice, and prospective path/scope statement.
+# Do not repin one from an untrusted distribution or normalise the legal text.
+MPL_LICENCE_SHA256 = "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172"
+OUTPUT_LICENCE_SHA256 = "c1406d6bfc8c4c415ebd744ac412dcf890c8c40a59eba13aeaf8d2c8aafeb791"
+NOTICE_SHA256 = "6291aaa91aaf24237bfb1d7fc2eeb7a160ee6ab735649d1a9da94fa96c50788c"
+LICENCE_MAP_SHA256 = "06197b39a96a0ef851eee0a6e9a57e309a4f3cb0d06d0d65e982366c68592ed2"
+OUTPUT_LICENCE = "LICENSES/PostgreSQL.txt"
+LICENCE_FILES = ("LICENSE", OUTPUT_LICENCE, "GENERATED_SQL_NOTICE", "LICENSING.md")
 # Reviewed installed pg_get_functiondef hashes, not values learned from a bundle
 # or its exporting database. A changed generator requires deliberate re-review.
 EXPECTED_GENERATOR_SHA256 = {
@@ -67,17 +74,27 @@ def bundle_preamble(version: str, major: int, view: str, notice: str,
 
 
 def verify_notice(notice: bytes, licence: bytes) -> None:
-    if hashlib.sha256(licence).hexdigest() != LICENCE_SHA256:
-        raise RuntimeError("canonical LICENSE differs from the reviewed legal text")
+    if hashlib.sha256(licence).hexdigest() != OUTPUT_LICENCE_SHA256:
+        raise RuntimeError("PostgreSQL output licence differs from the reviewed legal text")
     if licence not in notice:
-        raise RuntimeError("generated SQL notice lacks the complete verbatim LICENSE")
+        raise RuntimeError("generated SQL notice lacks the complete verbatim PostgreSQL output licence")
+    if hashlib.sha256(notice).hexdigest() != NOTICE_SHA256:
+        raise RuntimeError("complete GENERATED_SQL_NOTICE differs from the reviewed notice")
+
+
+def verify_licence_files(read) -> bytes:
+    """Check each artefact from the supplied source, archive or bundle itself."""
+    if hashlib.sha256(read("LICENSE")).hexdigest() != MPL_LICENCE_SHA256:
+        raise RuntimeError("MPL generator licence differs from the reviewed legal text")
+    notice = read("GENERATED_SQL_NOTICE")
+    verify_notice(notice, read(OUTPUT_LICENCE))
+    if hashlib.sha256(read("LICENSING.md")).hexdigest() != LICENCE_MAP_SHA256:
+        raise RuntimeError("licence path and scope map differs from the reviewed map")
+    return notice
 
 
 def verify_bundle(bundle: Path) -> None:
-    notice = (bundle / "GENERATED_SQL_NOTICE").read_bytes()
-    verify_notice(notice, (ROOT / "LICENSE").read_bytes())
-    if (ROOT / "GENERATED_SQL_NOTICE").read_bytes() not in notice:
-        raise RuntimeError("standalone bundle lacks the complete GENERATED_SQL_NOTICE")
+    notice = verify_licence_files(lambda name: (bundle / name).read_bytes())
     generated = bundle / "generated.sql"
     if not generated.is_file() or not generated.read_text().strip():
         raise RuntimeError("standalone bundle has no generated.sql")
@@ -101,7 +118,7 @@ def verify_bundle(bundle: Path) -> None:
 
 
 def verify_source(source: Path) -> None:
-    verify_notice((source / "GENERATED_SQL_NOTICE").read_bytes(), (source / "LICENSE").read_bytes())
+    verify_licence_files(lambda name: (source / name).read_bytes())
     if not (source / "examples/standalone/README.md").is_file():
         raise RuntimeError("source package lacks the standalone deployment example")
 
@@ -127,7 +144,7 @@ def verify_archive(path: Path) -> None:
                 raise RuntimeError("required package file cannot be read")
             return stream.read()
 
-        verify_notice(read("GENERATED_SQL_NOTICE"), read("LICENSE"))
+        verify_licence_files(read)
         read("examples/standalone/README.md")
 
 

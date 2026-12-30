@@ -1,5 +1,9 @@
 \echo Use "CREATE EXTENSION pg_jsontailor" to load this file. \quit
 
+-- SPDX-FileCopyrightText: 2026 Baremon s.r.o.
+-- SPDX-License-Identifier: MPL-2.0
+-- Generated output grant: see LICENSING.md and GENERATED_SQL_NOTICE.
+
 SET LOCAL search_path = pg_catalog, pg_temp;
 
 CREATE FUNCTION jsontailor.duality_view_ddl(view_name text, spec jsonb)

@@ -272,8 +272,9 @@ def documentation_examples(pg_bin: Path, maintenance: str) -> dict:
                      "--bundle", str(bundle)], text=True, capture_output=True, timeout=60)
                 require(verified.returncode == 0,
                         "documented standalone verification failed: " + verified.stderr)
-                require({path.name for path in bundle.iterdir()}
-                        == {"generated.sql", "GENERATED_SQL_NOTICE"},
+                require({path.relative_to(bundle).as_posix() for path in bundle.rglob("*") if path.is_file()}
+                        == {"generated.sql", "GENERATED_SQL_NOTICE", "LICENSE",
+                            "LICENSES/PostgreSQL.txt", "LICENSING.md"},
                         "documented standalone bundle inventory differs")
                 commands.sql(commands.maintenance,
                              "CREATE ROLE " + owner + " NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;"

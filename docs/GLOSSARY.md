@@ -23,7 +23,8 @@ the object key can change the reference. See [API object semantics](API.md#error
 
 **Binding view** — an internal zero-row view that retains source relation and mapped-column dependencies.
 
-**Bundle** — the standalone `generated.sql` and complete `GENERATED_SQL_NOTICE` handed over together.
+**Bundle** — the standalone `generated.sql`, complete `GENERATED_SQL_NOTICE`,
+both full licence texts and licence map handed over together.
 
 **Capability** — an explicit reviewed permission, such as array-reader or delete-RPC EXECUTE; it does not grant source-table access.
 

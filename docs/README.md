@@ -46,7 +46,8 @@
 - [Security reporting](../SECURITY.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Changelog](../CHANGELOG.md)
-- [Licence](../LICENSE) and [generated SQL notice](../GENERATED_SQL_NOTICE)
+- [Licence map](../LICENSING.md), [MPL-2.0 text](../LICENSE),
+  [PostgreSQL output grant](../LICENSES/PostgreSQL.txt) and [generated SQL notice](../GENERATED_SQL_NOTICE)
 
 ## Maintainers
 

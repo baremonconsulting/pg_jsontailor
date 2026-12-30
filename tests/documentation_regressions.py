@@ -441,7 +441,8 @@ def rejected(callback) -> None:
 
 
 def notices() -> None:
-    licence = (ROOT / "LICENSE").read_bytes()
+    licence = (ROOT / "LICENSES/PostgreSQL.txt").read_bytes()
+    mpl = (ROOT / "LICENSE").read_bytes()
     notice = (ROOT / "GENERATED_SQL_NOTICE").read_bytes()
     verify_notice(notice, licence)
     verify_source(ROOT)
@@ -450,16 +451,48 @@ def notices() -> None:
                      b"IN NO EVENT SHALL THE COPYRIGHT HOLDERS", b"THE COPYRIGHT HOLDERS SPECIFICALLY DISCLAIM"):
         rejected(lambda: verify_notice(notice.replace(fragment, b""), licence))
     rejected(lambda: verify_notice(b"PostgreSQL License\n", licence))
+    rejected(lambda: verify_notice(notice, mpl))
+    rejected(lambda: verify_notice(notice + b"additional grant\n", licence))
+    rejected(lambda: verify_notice(notice, licence + b"\n"))
+    files = ("LICENSE", "LICENSES/PostgreSQL.txt", "GENERATED_SQL_NOTICE", "LICENSING.md")
     with tempfile.TemporaryDirectory(prefix="pgjt72-negative-") as temporary:
         folder = Path(temporary)
         (folder / "generated.sql").write_text("SELECT 1;\n")
         rejected(lambda: verify_bundle(folder))
         shutil.copyfile(ROOT / "GENERATED_SQL_NOTICE", folder / "GENERATED_SQL_NOTICE")
         rejected(lambda: verify_bundle(folder))
+        for name in files:
+            destination = folder / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, destination)
         generator_hash = EXPECTED_GENERATOR_SHA256[('0.2.0', 18)]
         script = bundle_preamble('0.2.0', 18, 'api.orders_dv', notice.decode(), generator_hash) + 'SELECT 1;\n\nCOMMIT;\n'
         (folder / "generated.sql").write_text(script)
         verify_bundle(folder)
+        # Each actual standalone artefact is mandatory and independently pinned.
+        for name in files:
+            target = folder / name
+            original = target.read_bytes()
+            target.unlink()
+            rejected(lambda: verify_bundle(folder))
+            target.write_bytes(original + b"\n")
+            rejected(lambda: verify_bundle(folder))
+            target.write_bytes(original)
+        (folder / "LICENSE").write_bytes(licence)
+        rejected(lambda: verify_bundle(folder))
+        (folder / "LICENSE").write_bytes(mpl)
+        (folder / "LICENSES/PostgreSQL.txt").write_bytes(mpl)
+        rejected(lambda: verify_bundle(folder))
+        (folder / "LICENSES/PostgreSQL.txt").write_bytes(licence)
+        # A re-created preamble cannot legitimise a modified scope notice.
+        changed_notice = notice + b"additional grant\n"
+        (folder / "GENERATED_SQL_NOTICE").write_bytes(changed_notice)
+        (folder / "generated.sql").write_text(
+            bundle_preamble('0.2.0', 18, 'api.orders_dv', changed_notice.decode(), generator_hash)
+            + 'SELECT 1;\n\nCOMMIT;\n')
+        rejected(lambda: verify_bundle(folder))
+        (folder / "GENERATED_SQL_NOTICE").write_bytes(notice)
+        (folder / "generated.sql").write_text(script)
         # PGJT-135: a correctly framed bundle with an altered generator hash is rejected.
         (folder / "generated.sql").write_text(script.replace(generator_hash, '0' * 64))
         rejected(lambda: verify_bundle(folder))
@@ -476,19 +509,56 @@ def notices() -> None:
         (folder / "generated.sql").write_text(
             bundle_preamble('0.2.0', 18, 'api.orders_dv', licence.decode(), generator_hash) + 'SELECT 1;\n\nCOMMIT;\n')
         rejected(lambda: verify_bundle(folder))
-        for omitted in (None, "GENERATED_SQL_NOTICE", "LICENSE", "examples/standalone/README.md"):
-            archive_path = folder / "source.tar.gz"
+        # Test each required file in an extracted source and source archive,
+        # including a legal text swapped across the two licence scopes.
+        source = folder / "source"
+        archive_files = (*files, "examples/standalone/README.md")
+        for name in archive_files:
+            destination = source / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, destination)
+        verify_source(source)
+        for name in archive_files:
+            target = source / name
+            original = target.read_bytes()
+            target.unlink()
+            rejected(lambda: verify_source(source))
+            target.write_bytes(original)
+        for name in files:
+            target = source / name
+            original = target.read_bytes()
+            target.write_bytes(original + b"\n")
+            rejected(lambda: verify_source(source))
+            target.write_bytes(original)
+
+        archive_path = folder / "source.tar.gz"
+
+        def make_archive(omitted=None, changed=None, replacement=None, duplicate=False):
             with tarfile.open(archive_path, "w:gz") as archive:
-                for name in ("LICENSE", "GENERATED_SQL_NOTICE", "examples/standalone/README.md"):
-                    if name != omitted:
-                        data = (ROOT / name).read_bytes()
-                        member = tarfile.TarInfo("pg_jsontailor-0.2.0/" + name)
-                        member.size = len(data)
+                for name in archive_files:
+                    if name == omitted:
+                        continue
+                    data = replacement if name == changed else (ROOT / name).read_bytes()
+                    member = tarfile.TarInfo("pg_jsontailor-0.2.0/" + name)
+                    member.size = len(data)
+                    archive.addfile(member, io.BytesIO(data))
+                    if duplicate and name == "LICENSE":
                         archive.addfile(member, io.BytesIO(data))
-            if omitted is None:
-                verify_archive(archive_path)
-            else:
-                rejected(lambda: verify_archive(archive_path))
+
+        make_archive()
+        verify_archive(archive_path)
+        for name in archive_files:
+            make_archive(omitted=name)
+            rejected(lambda: verify_archive(archive_path))
+        for name in files:
+            make_archive(changed=name, replacement=(ROOT / name).read_bytes() + b"\n")
+            rejected(lambda: verify_archive(archive_path))
+        make_archive(changed="LICENSE", replacement=licence)
+        rejected(lambda: verify_archive(archive_path))
+        make_archive(changed="LICENSES/PostgreSQL.txt", replacement=mpl)
+        rejected(lambda: verify_archive(archive_path))
+        make_archive(duplicate=True)
+        rejected(lambda: verify_archive(archive_path))
 
 
 def standalone_attestation() -> None:

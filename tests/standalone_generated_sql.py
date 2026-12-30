@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from export_standalone import export
 from verify_generated_sql_notice import (BUNDLE_HEADER, EXPECTED_GENERATOR_SHA256,
-                                         bundle_preamble, verify_bundle)
+                                         LICENCE_FILES, bundle_preamble, verify_bundle)
 from source_provenance import source_identity
 
 RESULT_IDS = (
@@ -163,7 +163,10 @@ def generator_provenance_negatives(commands: Commands, source: str, folder: Path
                 'generator provenance check must not need an existing mapping')
         old_bundle = folder / 'historical-bundle'
         old_bundle.mkdir()
-        (old_bundle / 'GENERATED_SQL_NOTICE').write_text(notice)
+        for name in LICENCE_FILES:
+            target = old_bundle / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((ROOT / name).read_bytes())
         spec = json.loads((ROOT / 'examples/orders_dv.spec.json').read_text())
         body = commands.sql(source, "SELECT jsontailor.duality_view_ddl('api.orders_dv',"
                             + literal(json.dumps(spec)) + '::jsonb);')

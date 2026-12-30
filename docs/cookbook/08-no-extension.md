@@ -68,7 +68,11 @@ sha256sum standalone-orders/generated.sql
 ```
 
 Expected: verification succeeds and the recorded bundle contains
-`generated.sql` and `GENERATED_SQL_NOTICE`. Review the SQL and
+`generated.sql`, `GENERATED_SQL_NOTICE`, MPL-2.0 `LICENSE`, the retained
+`LICENSES/PostgreSQL.txt` output grant and `LICENSING.md`. The two licence
+texts identify distinct scopes; the generator is MPL-2.0, whereas Baremon
+implementation embodied in generated SQL has the separate PostgreSQL grant.
+Review the SQL and
 record its SHA-256, generator version, PostgreSQL major and intended owner.
 The exporter and verifier check `Generator SHA-256` against the pinned generator
 identity; reject an old/altered hash even when the version still says 0.2.0.
